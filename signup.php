@@ -30,6 +30,10 @@ if ($role == 'student') {
         die("Invalid student email format! Expected format: SP/FA(year)-Degree-RollNo(3Digit)@cuiatk.edu.pk");
     }
 } elseif ($role == 'faculty' || $role == 'head') {
+    // Check if faculty/head is using student email format (invalid)
+    if (preg_match('/^(SP|FA)(\d{2})-(\w+)-(\d{3})@cuiatk\.edu\.pk$/', $email)) {
+        die("Invalid email format for faculty/head! Faculty and head emails cannot use student email format.");
+    }
     if (!preg_match('/^[^@]+@cuiatk\.edu\.pk$/', $email)) {
         die("Invalid email format for faculty/head! Email must end with @cuiatk.edu.pk");
     }
@@ -68,7 +72,7 @@ $reg_id = generateRegOrFacultyID($email, $role, $department);
 // Hash password
 $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
 
-// ✅ Check for duplicate email
+// Check for duplicate email
 $checkEmail = $conn->prepare("SELECT id FROM users WHERE email = ?");
 $checkEmail->bind_param("s", $email);
 $checkEmail->execute();

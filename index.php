@@ -7,28 +7,15 @@ session_start();
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Login / Signup</title>
+  <title>Login / Signup - COMSATS University</title>
   <!-- Bootstrap 5 CSS -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="css/dashboard.css" rel="stylesheet">
+  <link href="css/dashboard_part2.css" rel="stylesheet">
   <style>
-    :root {
-      --bg-color: #f8f9fa;
-      --text-color: #212529;
-      --form-bg: #ffffff;
-      --button-bg: #0d6efd;
-      --button-text: #ffffff;
-    }
-    [data-theme="dark"] {
-      --bg-color: #212529;
-      --text-color: #f8f9fa;
-      --form-bg: #343a40;
-      --button-bg: #0dcaf0;
-      --button-text: #212529;
-    }
     body {
-      background-color: var(--bg-color);
-      color: var(--text-color);
-      transition: background-color 0.3s, color 0.3s;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
     }
     .auth-container {
       min-height: 100vh;
@@ -38,29 +25,29 @@ session_start();
       padding: 20px;
     }
     .auth-card {
-      background-color: var(--form-bg);
+      background: white;
       border-radius: 20px;
-      box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
       padding: 40px;
       width: 100%;
-      max-width: 400px;
+      max-width: 500px;
       position: relative;
     }
     .form-toggle {
       text-align: center;
-      margin-top: 10px;
+      margin-top: 20px;
       font-size: 14px;
     }
-    .btn-theme-toggle {
-      position: absolute;
-      top: 20px;
-      right: 20px;
-      background-color: var(--button-bg);
-      color: var(--button-text);
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
       border: none;
-      padding: 10px 15px;
-      border-radius: 50px;
-      cursor: pointer;
+    }
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #5a6fd8 0%, #6a4190 100%);
+    }
+    .form-control:focus {
+      border-color: #667eea;
+      box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
     }
     #role-group,
     #name-group,
@@ -68,10 +55,27 @@ session_start();
     #semester-group {
       display: none; /* Initially hidden because they are only for Signup */
     }
+    .navbar-brand.project-title {
+      font-size: 1.2rem;
+      font-weight: bold;
+    }
+    .navbar-brand.project-title img {
+      height: 30px;
+      margin-right: 10px;
+    }
   </style>
 </head>
 
-<body data-theme="dark">
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+  <div class="container-fluid">
+    <span class="navbar-brand project-title">
+      <img src="comsats_logo.png" alt="COMSATS Logo">
+      COMSATS University Automation System
+    </span>
+    <span class="navbar-brand ms-3">Login / Signup</span>
+  </div>
+</nav>
   
 
   <div class="auth-container">
@@ -113,7 +117,7 @@ session_start();
           <input type="password" class="form-control" id="password" name="password" required />
         </div>
 
-        <button type="submit" class="btn w-100" style="background-color: var(--button-bg); color: var(--button-text)">
+        <button type="submit" class="btn btn-primary w-100">
           Proceed
         </button>
       </form>

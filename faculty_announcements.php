@@ -31,15 +31,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         $stmt->close();
     } else {
-        // Add new news
-        $stmt = $conn->prepare("INSERT INTO facultynews (title, content, created_at) VALUES (?, ?, NOW())");
-        $stmt->bind_param("ss", $title, $content);
-        if ($stmt->execute()) {
-            $message = "News added successfully.";
+        // Check for duplicate title
+        $stmt_check = $conn->prepare("SELECT id FROM facultynews WHERE title = ?");
+        $stmt_check->bind_param("s", $title);
+        $stmt_check->execute();
+        $stmt_check->store_result();
+        if ($stmt_check->num_rows > 0) {
+            $message = "A news with this title already exists.";
         } else {
-            $message = "Error adding news: " . $conn->error;
+            // Add new news
+            $stmt = $conn->prepare("INSERT INTO facultynews (title, content, created_at) VALUES (?, ?, NOW())");
+            $stmt->bind_param("ss", $title, $content);
+            if ($stmt->execute()) {
+                $message = "News added successfully.";
+            } else {
+                $message = "Error adding news: " . $conn->error;
+            }
+            $stmt->close();
         }
-        $stmt->close();
+        $stmt_check->close();
     }
 }
 

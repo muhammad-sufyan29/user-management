@@ -3,6 +3,7 @@
 session_start();
 
 require_once 'db.php'; // Make sure this connects to your database
+require_once 'otp_functions.php'; // Include OTP functions
 
 function redirect_with_alert($message, $location = 'index.php') {
     echo "<script>alert('$message'); window.location.href='$location';</script>";
@@ -42,23 +43,32 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
         // Verify the password
         if (password_verify($password, $user['password'])) {
-            // Save user info in session
-            $_SESSION['user_id'] = $user['id'];
-            $_SESSION['user_type'] = $user['user_type'];
-
-            // Redirect based on role
-            switch ($user['user_type']) {
-                case 'head':
-                    header("Location: head_dashboard.php");
-                    exit();
-                case 'faculty':
-                    header("Location: faculty_dashboard.php");
-                    exit();
-                case 'student':
-                    header("Location: student_dashboard.php");
-                    exit();
-                default:
-                    redirect_with_alert('Invalid user role assigned.');
+            // Password is correct, now send OTP
+            $user_email = $user['email'];
+            
+            // Check if user has too many failed attempts
+            if (checkOTPAttempts($user_email)) {
+                redirect_with_alert('Too many failed attempts. Please try again after 1 hour.');
+            }
+            
+            // Generate OTP
+            $otp = generateOTP();
+            
+            // Store OTP in database
+            if (storeOTP($user_email, $otp)) {
+                // Send OTP via email
+                sendOTPEmail($user_email, $otp);
+                
+                // Store email and OTP in session for OTP verification
+                $_SESSION['temp_email'] = $user_email;
+                $_SESSION['temp_user_data'] = $user; // Store user data temporarily
+                $_SESSION['temp_otp'] = $otp; // Store OTP for display
+                
+                // Redirect to OTP verification page
+                header("Location: verify_otp.php");
+                exit();
+            } else {
+                redirect_with_alert('Failed to generate OTP. Please try again.');
             }
         } else {
             redirect_with_alert('Incorrect password!');
